@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Add to Things</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1.25rem; color: #222; line-height: 1.5; }
+  @media (prefers-color-scheme: dark) { body { background: #1c1c1e; color: #eee; } }
+  .title { font-weight: 600; font-size: 1.15rem; margin: 0.5rem 0 1.25rem; word-wrap: break-word; }
+  a.button { display: inline-block; background: #1a73e8; color: #fff; text-decoration: none; padding: 0.7rem 1.3rem; border-radius: 8px; font-weight: 600; }
+  .hidden { display: none; }
+  .muted { opacity: 0.7; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<div id="ok" class="hidden">
+  <p class="muted">Opening Things&hellip;</p>
+  <p class="title" id="title"></p>
+  <a class="button" id="btn" href="#">Add to Things</a>
+</div>
+<div id="missing" class="hidden">
+  <p>This link has no to-do title, so there's nothing to add.</p>
+</div>
+<noscript><p>This page needs JavaScript to build the Things link.</p></noscript>
+<script>
+(function () {
+  // Only these Things "add" parameters are passed through; everything else is ignored.
+  var ALLOWED = ["title", "notes", "when", "deadline", "tags", "list", "checklist-items"];
+  var MAX_LEN = 4000;
+  var params = new URLSearchParams(window.location.search);
+  var title = (params.get("title") || "").trim();
+  if (!title) {
+    document.getElementById("missing").className = "";
+    return;
+  }
+  var parts = [];
+  for (var i = 0; i < ALLOWED.length; i++) {
+    var key = ALLOWED[i];
+    var value = params.get(key);
+    if (value === null) continue;
+    value = String(value).slice(0, MAX_LEN);
+    if (key === "title") value = title.slice(0, MAX_LEN);
+    if (value === "") continue;
+    parts.push(key + "=" + encodeURIComponent(value));
+  }
+  // The destination is always things:///add; nothing from the query can change it.
+  var url = "things:///add?" + parts.join("&");
+  document.getElementById("title").textContent = title;
+  var btn = document.getElementById("btn");
+  btn.setAttribute("href", url);
+  document.getElementById("ok").className = "";
+  window.location.href = url;
+})();
+</script>
+</body>
+</html>
